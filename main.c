@@ -5,7 +5,7 @@
 
 typedef struct Proba
 {
-    unsigned int numer_lazika;
+    unsigned int numer_proby;
     char nazwa_lazika[61];
     char nazwa_odcinka[81];
 
@@ -20,7 +20,7 @@ void wyswietl_proby(Proba **head)
     Proba *temp = *head;
     while (temp != NULL)
     {
-        printf("LAZIK NR %u\n", temp->numer_lazika);
+        printf("PROBA NR %u\n", temp->numer_proby);
         printf("Nazwa lazika: %s\n", temp->nazwa_lazika);
         printf("Nazwa odcinka: %s\n", temp->nazwa_odcinka);
         temp = temp->next;
@@ -28,7 +28,7 @@ void wyswietl_proby(Proba **head)
     free(temp);
 }
 
-void stworz_probe(Proba **head, unsigned int numer, char nazwa[61], char nazwa_odc[81])
+void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char nazwa_odc[81])
 {
     Proba *nowa = malloc(sizeof(Proba));
     if (nowa == NULL)
@@ -39,9 +39,9 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa[61], char nazwa_o
     Proba *temp = *head;
     while (temp != NULL)
     {
-        if (temp->numer_lazika == numer)
+        if (temp->numer_proby == numer)
         {
-            printf("Blad: Lazik o numerze %d juz istnieje.\n", numer);
+            printf("Blad: Proba o numerze %d juz istnieje.\n", numer);
             temp = NULL;
             free(temp);
             return;
@@ -50,8 +50,8 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa[61], char nazwa_o
     }
     free(temp);
 
-    nowa->numer_lazika = numer;
-    strcpy(nowa->nazwa_lazika, nazwa);
+    nowa->numer_proby = numer;
+    strcpy(nowa->nazwa_lazika, nazwa_laz);
     strcpy(nowa->nazwa_odcinka, nazwa_odc);
 
     nowa->pomiary = NULL;
@@ -59,7 +59,23 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa[61], char nazwa_o
 
     nowa->next = *head;
     *head = nowa;
-}  
+}
+
+void zmien_probe(Proba **head, unsigned int numer, int wartosc_do_zmiany, char tekst[81])
+{
+    Proba *temp = *head;
+
+    while (temp != NULL)
+    {
+        if (numer == temp->numer_proby) 
+        {
+            printf("wykryto probe nr %d", numer);
+            break;
+        }
+        else temp = temp->next;
+    }
+    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.", numer);
+}
 
 int main()
 {
@@ -68,18 +84,13 @@ int main()
     char wpisana_nazwa_laz[61];
     char wpisana_nazwa_odc[81];
 
-    /*stworz_probe(&head, 5, "Gkgdfkgdfks", "ghdfkhgfkirtiryi");
-    stworz_probe(&head, 1, "Bruh", "Hurb");
-    stworz_probe(&head, 3, "AAAAAGDFGDDDHDDFHDFHDFHDGFHDGHFDFDSFDSFDSFDS", "BBBBB");
-    printf("%d, %s, %s", head->numer_lazika, head->nazwa_lazika, head->nazwa_odcinka);
-    wyswietl_proby(&head);*/
-
     while(true)
     {
         printf("MENU\n");
         printf("------------------\n");
         printf("1. Wyswietl caly dziennik\n");
         printf("2. Dodaj probe\n");
+        printf("3. Zmien nazwe lazika lub odcinka istniejacej proby\n");
         input = scanf("%d", &wybor);
         if (input == 1)
         {
@@ -88,14 +99,15 @@ int main()
                 case 1: //wyświetl cały dziennik
                     wyswietl_proby(&head);
                     break;
+
                 case 2: //dodaj probe
-                    do //wpisanie numeru lazika
+                    do //wpisanie numeru proby
                     {
-                        printf("Wpisz numer lazika: ");
+                        printf("Wpisz numer proby: ");
                         input = scanf("%d", &wybor);
                         if (input == 0 || wybor <= 0)
                         {
-                            printf("Blad: Numer lazika ma byc dodatnia liczba calkowita.\n");
+                            printf("Blad: Numer proby ma byc dodatnia liczba calkowita.\n");
                             if (input == 0) while(getchar() != '\n');
                         }
                     }while(input == 0 || wybor <= 0);
@@ -133,6 +145,37 @@ int main()
                     stworz_probe(&head, wybor, wpisana_nazwa_laz, wpisana_nazwa_odc);
 
                     break;
+
+                case 3: //zmien nazwe lazika lub odcinka istniejacej proby
+                    
+                    do //wpisanie numeru proby
+                        {
+                            printf("Wpisz numer proby: ");
+                            input = scanf("%d", &wybor);
+                            if (input == 0 || wybor <= 0)
+                            {
+                                printf("Blad: Numer proby ma byc dodatnia liczba calkowita.\n");
+                                if (input == 0) while(getchar() != '\n');
+                            }
+                    } while(input == 0 || wybor <= 0);
+
+                    zmien_probe(&head, wybor, 0, "Test123");
+
+                    /*Proba *temp = head;
+
+                    while (temp != NULL)
+                    {
+                        if (wybor == temp->numer_proby) 
+                        {
+                            printf("wykryto probe nr %d", wybor);
+                            break;
+                        }
+                        else temp = temp->next;
+                    }
+                    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.", wybor);*/
+
+                    break;
+
                 default:
                     printf("Nie ma takiej opcji.\n");
                     break;
