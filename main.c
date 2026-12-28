@@ -63,26 +63,43 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char naz
 
 void zmien_probe(Proba **head, unsigned int numer, int wartosc_do_zmiany, char tekst[81])
 {
+    if (wartosc_do_zmiany != 1 && wartosc_do_zmiany != 2)
+    {
+        fprintf(stderr, "Blad: wartosc_do_zmiany powinna wynosic 1 lub 2.\n");
+        return;
+    }
+
     Proba *temp = *head;
 
     while (temp != NULL)
     {
         if (numer == temp->numer_proby) 
         {
-            printf("wykryto probe nr %d", numer);
+            //printf("wykryto probe nr %d", numer);
+            if (wartosc_do_zmiany == 1)
+            {
+                if (strlen(tekst)<60) strcpy(temp->nazwa_lazika, tekst);
+                else printf("Blad: Nazwa lazika ma miec maks. 60 znakow.\n");
+            }
+            else if (wartosc_do_zmiany == 2)
+            {
+                if (strlen(tekst)<80) strcpy(temp->nazwa_odcinka, tekst);
+                else printf("Blad: Nazwa odcinka ma miec maks. 80 znakow.\n");
+            }
             break;
         }
         else temp = temp->next;
     }
-    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.", numer);
+    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.\n", numer);
 }
 
 int main()
 {
     Proba *head = NULL;
-    int input, wybor;
+    int input, wybor, wybor2;
     char wpisana_nazwa_laz[61];
     char wpisana_nazwa_odc[81];
+    char wpisana[81];
 
     while(true)
     {
@@ -159,20 +176,29 @@ int main()
                             }
                     } while(input == 0 || wybor <= 0);
 
-                    zmien_probe(&head, wybor, 0, "Test123");
-
-                    /*Proba *temp = head;
-
-                    while (temp != NULL)
-                    {
-                        if (wybor == temp->numer_proby) 
+                    do //wybor wartosci do zmiany
                         {
-                            printf("wykryto probe nr %d", wybor);
-                            break;
+                            printf("Ktora wartosc chcesz zmienic? 1 = Nazwa lazika, 2 = Nazwa odcinka: ");
+                            input = scanf("%d", &wybor2);
+                            if (input == 0 || wybor2 != 1 && wybor2 != 2)
+                            {
+                                printf("Blad: Musisz podac liczbe 1 lub 2.\n");
+                                if (input == 0) while(getchar() != '\n');
+                            }
+                    } while(input == 0 || wybor2 != 1 && wybor2 != 2);
+
+                    do //wpisanie nowej nazwy
+                    {
+                        printf("Wpisz nowa nazwe: ");
+                        input = scanf("%s", wpisana);
+                        if (input == 0)
+                        {
+                            printf("Wystapil blad w przetwarzaniu danych wprowadzonych przez uzytkownika.\n");
+                            while(getchar() != '\n');
                         }
-                        else temp = temp->next;
-                    }
-                    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.", wybor);*/
+                    }while(input == 0);
+
+                    zmien_probe(&head, wybor, wybor2, wpisana);
 
                     break;
 
