@@ -10,7 +10,7 @@ typedef struct Proba
     char nazwa_odcinka[81];
 
     int *pomiary;
-    size_t liczba_pomiarow;
+    int liczba_pomiarow;
 
     struct Proba *next;
 } Proba;
@@ -30,13 +30,18 @@ void wyswietl_proby(Proba **head)
         printf("PROBA NR %u\n", temp->numer_proby);
         printf("Nazwa lazika: %s\n", temp->nazwa_lazika);
         printf("Nazwa odcinka: %s\n", temp->nazwa_odcinka);
+
+        printf("Pomiary: ");
+        for (int i=0; i<temp->liczba_pomiarow; i++) printf("%d ", temp->pomiary[i]);
+        printf("\n");
+
         temp = temp->next;
     }
 
     free(temp);
 }
 
-void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char nazwa_odc[81])
+void stworz_probe(Proba **head, unsigned int numer_proby, char nazwa_laz[61], char nazwa_odc[81])
 {
     Proba *nowa = malloc(sizeof(Proba));
     if (nowa == NULL)
@@ -47,9 +52,9 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char naz
     Proba *temp = *head;
     while (temp != NULL)
     {
-        if (temp->numer_proby == numer)
+        if (temp->numer_proby == numer_proby)
         {
-            printf("Blad: Proba o numerze %d juz istnieje.\n", numer);
+            printf("Blad: Proba o numerze %d juz istnieje.\n", numer_proby);
             temp = NULL;
             free(temp);
             return;
@@ -58,7 +63,7 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char naz
     }
     free(temp);
 
-    nowa->numer_proby = numer;
+    nowa->numer_proby = numer_proby;
     strcpy(nowa->nazwa_lazika, nazwa_laz);
     strcpy(nowa->nazwa_odcinka, nazwa_odc);
 
@@ -69,7 +74,7 @@ void stworz_probe(Proba **head, unsigned int numer, char nazwa_laz[61], char naz
     *head = nowa;
 }
 
-void zmien_probe(Proba **head, unsigned int numer, int wartosc_do_zmiany, char tekst[81])
+void zmien_probe(Proba **head, unsigned int numer_proby, int wartosc_do_zmiany, char tekst[81])
 {
     if (wartosc_do_zmiany != 1 && wartosc_do_zmiany != 2)
     {
@@ -81,7 +86,7 @@ void zmien_probe(Proba **head, unsigned int numer, int wartosc_do_zmiany, char t
 
     while (temp != NULL)
     {
-        if (numer == temp->numer_proby) 
+        if (numer_proby == temp->numer_proby) 
         {
             //printf("wykryto probe nr %d", numer);
             if (wartosc_do_zmiany == 1)
@@ -98,16 +103,42 @@ void zmien_probe(Proba **head, unsigned int numer, int wartosc_do_zmiany, char t
         }
         else temp = temp->next;
     }
-    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.\n", numer);
+    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.\n", numer_proby);
 }
+
+void dopisz_pomiar(Proba **head, unsigned int numer_proby, int wartosc)
+{
+    Proba *temp = *head;
+
+    while (temp != NULL)
+    {
+        if (numer_proby == temp->numer_proby) 
+        {
+            int *nowa_tablica = realloc(temp->pomiary, sizeof(int)*(temp->liczba_pomiarow + 1));
+            if (nowa_tablica == NULL)
+            {
+                fprintf(stderr, "Blad: Alokacja pamieci nie powiodla sie.\n");
+                return;
+            }
+
+            temp->pomiary = nowa_tablica;
+            temp->pomiary[temp->liczba_pomiarow] = wartosc;
+            temp->liczba_pomiarow++;
+
+            return;
+        }
+        temp = temp->next;
+    }
+    printf("Blad: Proba nr %u nie istnieje.\n", numer_proby);
+}
+    
 
 int main()
 {
     Proba *head = NULL;
     int input, wybor, wybor2;
-    char wpisana_nazwa_laz[61];
-    char wpisana_nazwa_odc[81];
-    char wpisana[81];
+    char wpisana[61];
+    char wpisana2[81];
 
     while(true)
     {
@@ -116,6 +147,7 @@ int main()
         printf("1. Wyswietl caly dziennik\n");
         printf("2. Dodaj probe\n");
         printf("3. Zmien nazwe lazika lub odcinka istniejacej proby\n");
+        printf("4. Dopisz pomiar do proby\n");
         input = scanf("%d", &wybor);
         if (input == 1)
         {
@@ -140,8 +172,8 @@ int main()
                     do //wpisanie nazwy lazika
                     {
                         printf("Wpisz nazwe lazika (maks. 60 znakow): ");
-                        input = scanf("%s", wpisana_nazwa_laz);
-                        if (strlen(wpisana_nazwa_laz) > 60)
+                        input = scanf("%s", wpisana);
+                        if (strlen(wpisana) > 60)
                         {
                             printf("Blad: Nazwa lazika ma miec maks. 60 znakow.\n");
                         }
@@ -155,8 +187,8 @@ int main()
                     do //wpisanie nazwy odcinka
                     {
                         printf("Wpisz nazwe odcinka (maks. 80 znakow): ");
-                        input = scanf("%s", wpisana_nazwa_odc);
-                        if (strlen(wpisana_nazwa_odc) > 80)
+                        input = scanf("%s", wpisana2);
+                        if (strlen(wpisana2) > 80)
                         {
                             printf("Blad: Nazwa odcinka ma miec maks. 80 znakow.\n");
                         }
@@ -167,7 +199,7 @@ int main()
                         }
                     }while(input == 0);
 
-                    stworz_probe(&head, wybor, wpisana_nazwa_laz, wpisana_nazwa_odc);
+                    stworz_probe(&head, wybor, wpisana, wpisana2);
 
                     break;
 
@@ -198,7 +230,7 @@ int main()
                     do //wpisanie nowej nazwy
                     {
                         printf("Wpisz nowa nazwe: ");
-                        input = scanf("%s", wpisana);
+                        input = scanf("%s", wpisana2);
                         if (input == 0)
                         {
                             printf("Wystapil blad w przetwarzaniu danych wprowadzonych przez uzytkownika.\n");
@@ -206,9 +238,15 @@ int main()
                         }
                     }while(input == 0);
 
-                    zmien_probe(&head, wybor, wybor2, wpisana);
+                    zmien_probe(&head, wybor, wybor2, wpisana2);
 
                     break;
+
+                case 4: //dopisz pomiar do proby
+
+                dopisz_pomiar(&head, 1, 20);
+                
+                break;
 
                 default:
                     printf("Nie ma takiej opcji.\n");
