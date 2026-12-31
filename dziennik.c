@@ -244,9 +244,32 @@ int main()
 
                 case 4: //dopisz pomiar do proby
 
-                dopisz_pomiar(&head, 1, 20);
+                    do //wpisanie numeru proby
+                    {
+                            printf("Wpisz numer proby: ");
+                            input = scanf("%d", &wybor);
+                            if (input == 0 || wybor <= 0)
+                            {
+                                printf("Blad: Numer proby ma byc dodatnia liczba calkowita.\n");
+                                if (input == 0) while(getchar() != '\n');
+                            }
+                    } while(input == 0 || wybor <= 0);
+
+                    do //wpisanie numeru proby
+                    {
+                            printf("Wpisz wartosc naladowania akumulatora [0-100]: ");
+                            input = scanf("%d", &wybor2);
+                            if (input == 0)
+                            {
+                                printf("Blad: Numer proby ma byc dodatnia liczba calkowita.\n");
+                                while(getchar() != '\n');
+                            }
+                            else if (wybor2 < 0 || wybor2 > 100) printf("Blad: Wartosc akumulatora jest liczba od 0 do 100.\n");
+                    } while(input == 0 || wybor2 < 0 || wybor2 > 100);
+
+                    dopisz_pomiar(&head, wybor, wybor2);
                 
-                break;
+                    break;
 
                 default:
                     printf("Nie ma takiej opcji.\n");
