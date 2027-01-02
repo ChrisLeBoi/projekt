@@ -46,6 +46,7 @@ void stworz_probe(Proba **head, unsigned int numer_proby, char nazwa_laz[61], ch
     Proba *nowa = malloc(sizeof(Proba));
     if (nowa == NULL)
     {
+        fprintf(stderr, "Blad: Alokacja pamieci nie powiodla sie.");
         return;
     }
 
@@ -54,7 +55,7 @@ void stworz_probe(Proba **head, unsigned int numer_proby, char nazwa_laz[61], ch
     {
         if (temp->numer_proby == numer_proby)
         {
-            printf("Blad: Proba o numerze %d juz istnieje.\n", numer_proby);
+            printf("Blad: Proba o numerze %u juz istnieje.\n", numer_proby);
             temp = NULL;
             free(temp);
             return;
@@ -103,7 +104,40 @@ void zmien_probe(Proba **head, unsigned int numer_proby, int wartosc_do_zmiany, 
         }
         else temp = temp->next;
     }
-    if (temp == NULL) printf("Blad: Proba nr %d nie istnieje.\n", numer_proby);
+    if (temp == NULL) printf("Blad: Proba nr %u nie istnieje.\n", numer_proby);
+}
+
+void usun_probe(Proba **head, unsigned int numer_proby)
+{
+    Proba *temp = *head;
+
+    if (head == NULL)
+    {
+        fprintf(stderr, "Blad: Przekazano nieprawidlowy adres wskaznika.");
+        return;
+    }
+
+    while (temp != NULL)
+    {
+        if (numer_proby == temp->numer_proby)
+        {
+            Proba *do_usuniecia = *head;
+            *head = temp->next;
+            free(do_usuniecia->pomiary);
+            free(do_usuniecia);
+            return;
+        }
+        else if (temp->next != NULL && numer_proby == temp->next->numer_proby) 
+        {
+            Proba *do_usuniecia = temp->next;
+            temp->next = temp->next->next;
+            free(do_usuniecia->pomiary);
+            free(do_usuniecia);
+            return;
+        }
+        else temp = temp->next;
+    }
+    if (temp == NULL) printf("Blad: Proba nr %u nie istnieje.\n", numer_proby);
 }
 
 void dopisz_pomiar(Proba **head, unsigned int numer_proby, int wartosc)
@@ -148,6 +182,7 @@ int main()
         printf("2. Dodaj probe\n");
         printf("3. Zmien nazwe lazika lub odcinka istniejacej proby\n");
         printf("4. Dopisz pomiar do proby\n");
+        printf("5. Usun pomiar\n");
         input = scanf("%d", &wybor);
         if (input == 1)
         {
@@ -255,7 +290,7 @@ int main()
                             }
                     } while(input == 0 || wybor <= 0);
 
-                    do //wpisanie numeru proby
+                    do //wpisanie wartosci naladowania akumulatora
                     {
                             printf("Wpisz wartosc naladowania akumulatora [0-100]: ");
                             input = scanf("%d", &wybor2);
@@ -269,6 +304,22 @@ int main()
 
                     dopisz_pomiar(&head, wybor, wybor2);
                 
+                    break;
+
+                case 5: //usun pomiar
+                    do //wpisanie numeru proby
+                    {
+                            printf("Wpisz numer proby: ");
+                            input = scanf("%d", &wybor);
+                            if (input == 0 || wybor <= 0)
+                            {
+                                printf("Blad: Numer proby ma byc dodatnia liczba calkowita.\n");
+                                if (input == 0) while(getchar() != '\n');
+                            }
+                    } while(input == 0 || wybor <= 0);
+
+                    usun_probe(&head, wybor);
+
                     break;
 
                 default:
